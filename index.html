@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyectos de Óptica | 7mo EBI</title>
+  <style>
+    :root {
+      --azul-oscuro: #1F3864;
+      --azul-medio: #2E75B6;
+      --azul-claro: #D5E8F0;
+      --basico-bg: #E6F4EA;
+      --basico-color: #2D6A4F;
+      --inter-bg: #FFF3CD;
+      --inter-color: #664d03;
+      --avanz-bg: #FDECEA;
+      --avanz-color: #B71C1C;
+      --bg: #F0F4F8;
+      --card-bg: #FFFFFF;
+      --text: #1a1a2e;
+      --muted: #5A6A7A;
+      --border: #DDE4EC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── HEADER ─────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 100%);
+      color: white; text-align: center; padding: 2.5rem 1rem 2rem;
+    }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.4rem; }
+    header p { opacity: 0.88; font-size: 1.05rem; }
+
+    /* ── FILTROS ─────────────────────────────── */
+    .filtros-wrap {
+      background: white; border-bottom: 2px solid var(--border);
+      padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .filtros-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 0.4rem; }
+    .filtros-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+    .filtros-row:last-child { margin-bottom: 0; }
+    .btn-filtro {
+      border: 2px solid var(--border); background: white; padding: 0.3rem 0.85rem;
+      border-radius: 999px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      color: var(--muted); transition: all .18s; white-space: nowrap;
+    }
+    .btn-filtro:hover { border-color: var(--azul-medio); color: var(--azul-medio); }
+    .btn-filtro.activo      { background: var(--azul-oscuro); border-color: var(--azul-oscuro); color: white; }
+    .btn-filtro.activo-basico    { background: var(--basico-color); border-color: var(--basico-color); color: white; }
+    .btn-filtro.activo-intermedio { background: var(--inter-color);  border-color: var(--inter-color);  color: white; }
+    .btn-filtro.activo-avanzado   { background: var(--avanz-color);  border-color: var(--avanz-color);  color: white; }
+
+    /* ── GRID ────────────────────────────────── */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem; max-width: 1300px; margin: 0 auto; padding: 1.75rem 1.25rem;
+    }
+
+    /* ── CARD ────────────────────────────────── */
+    .card {
+      background: var(--card-bg); border-radius: 14px; border: 1.5px solid var(--border);
+      padding: 1.35rem; display: flex; flex-direction: column; gap: 0.65rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06); transition: transform .18s, box-shadow .18s;
+      cursor: pointer;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(30,56,100,.14); border-color: var(--azul-medio); }
+    .card.oculta { display: none; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .card-emoji { font-size: 2rem; line-height: 1; flex-shrink: 0; }
+    .badges { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-end; }
+
+    .badge {
+      display: inline-block; padding: 0.18rem 0.65rem; border-radius: 999px;
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+    }
+    .badge-familia     { background: var(--azul-claro); color: var(--azul-oscuro); }
+    .badge-basico      { background: var(--basico-bg);  color: var(--basico-color); }
+    .badge-intermedio  { background: var(--inter-bg);   color: var(--inter-color);  }
+    .badge-avanzado    { background: var(--avanz-bg);   color: var(--avanz-color);  }
+
+    .card-titulo  { font-size: 1.15rem; font-weight: 800; color: var(--azul-oscuro); line-height: 1.2; }
+    .card-concepto {
+      font-size: 0.78rem; font-weight: 600; color: var(--azul-medio);
+      background: var(--azul-claro); padding: 0.3rem 0.6rem; border-radius: 6px;
+      border-left: 3px solid var(--azul-medio);
+    }
+    .card-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.55; flex-grow: 1; }
+    .card-cta {
+      margin-top: 0.25rem; background: var(--azul-oscuro); color: white; border: none;
+      padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; width: 100%; text-align: center; transition: background .18s;
+    }
+    .card-cta:hover { background: var(--azul-medio); }
+
+    /* ── MODAL ───────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(10,20,40,.6); z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.visible { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: white; border-radius: 16px; max-width: 720px; width: 100%;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+      transform: translateY(20px); transition: transform .2s;
+    }
+    .modal-overlay.visible .modal { transform: translateY(0); }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+      color: white; padding: 1.5rem 1.75rem 1.25rem;
+      border-radius: 16px 16px 0 0; position: sticky; top: 0;
+    }
+    .modal-header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .modal-titulo { font-size: 1.4rem; font-weight: 800; }
+    .modal-badges { display: flex; gap: 0.4rem; margin-top: 0.5rem; flex-wrap: wrap; }
+    .modal-close {
+      background: rgba(255,255,255,.2); border: none; color: white; font-size: 1.3rem;
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background .15s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,.35); }
+
+    .modal-body { padding: 1.5rem 1.75rem; display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .modal-section h3 {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em;
+      color: var(--azul-medio); margin-bottom: 0.55rem;
+      padding-bottom: 0.3rem; border-bottom: 2px solid var(--azul-claro);
+    }
+    .modal-section p { font-size: 0.95rem; line-height: 1.6; color: var(--text); }
+    .concepto-box {
+      background: var(--azul-claro); border-left: 4px solid var(--azul-medio);
+      padding: 0.65rem 0.9rem; border-radius: 0 8px 8px 0; font-size: 0.93rem; line-height: 1.55;
+    }
+
+    .inv-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .inv-tag {
+      background: #F0F4F8; border: 1.5px solid var(--border);
+      padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.82rem;
+      font-family: 'Courier New', monospace; color: var(--azul-oscuro); font-weight: 600;
+    }
+
+    .sim-box {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: #EEF7FF; border: 1.5px solid var(--azul-claro); border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+    }
+    .sim-box span { font-size: 1.4rem; }
+    .sim-box p { font-size: 0.88rem; color: var(--text); margin: 0; }
+    .sim-box a { color: var(--azul-medio); font-weight: 700; text-decoration: none; }
+    .sim-box a:hover { text-decoration: underline; }
+
+    /* ── ACORDEÓN ────────────────────────────── */
+    .bitacora-acordeon { display: flex; flex-direction: column; gap: 0.5rem; }
+    .bsec { border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .bsec-titulo {
+      background: var(--bg); padding: 0.65rem 1rem; font-size: 0.88rem; font-weight: 700;
+      color: var(--azul-oscuro); cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; user-select: none;
+    }
+    .bsec-titulo:hover { background: var(--azul-claro); }
+    .bsec-titulo .chevron { transition: transform .2s; font-size: 0.9rem; }
+    .bsec.abierta .bsec-titulo .chevron { transform: rotate(180deg); }
+    .bsec-body { padding: 0; max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s; }
+    .bsec.abierta .bsec-body { max-height: 2000px; padding: 0.75rem 1rem; }
+    .bsec-body ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .bsec-body li { font-size: 0.9rem; line-height: 1.55; color: var(--text); }
+
+    /* autoevaluación — tono diferenciado */
+    .bsec.autoevaluacion .bsec-titulo { background: #FFF8E6; color: #664d03; }
+    .bsec.autoevaluacion .bsec-titulo:hover { background: #FFF3CD; }
+
+    .modal-close-bottom {
+      background: var(--azul-oscuro); color: white; border: none;
+      padding: 0.75rem 1.5rem; border-radius: 10px; font-size: 0.95rem;
+      font-weight: 700; cursor: pointer; width: 100%; transition: background .18s;
+    }
+    .modal-close-bottom:hover { background: var(--azul-medio); }
+
+    #conteo { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 0.5rem; font-weight: 500; }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.5rem; }
+      .grid { grid-template-columns: 1fr; padding: 1rem; }
+      .modal-body { padding: 1.25rem; }
+      .modal-header { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 Proyectos de Óptica — 7mo EBI</h1>
+  <p>Evaluación semestral · Ciencias Físico Químicas · Ciclo 2026</p>
+</header>
+
+<div class="filtros-wrap">
+  <div class="filtros-label">Filtrar por dificultad</div>
+  <div class="filtros-row" id="filtros-dif">
+    <button class="btn-filtro activo" data-tipo="dif" data-val="todo">Todas</button>
+    <button class="btn-filtro" data-tipo="dif" data-val="basico">🟢 Básico</button>
+    <button class="btn-filtro" data-tipo="dif" data-val="intermedio">🟡 Intermedio</button>
+    <button class="btn-filtro" data-tipo="dif" data-val="avanzado">🔴 Avanzado</button>
+  </div>
+  <div class="filtros-label">Filtrar por familia</div>
+  <div class="filtros-row" id="filtros-fam">
+    <button class="btn-filtro activo" data-tipo="fam" data-val="todo">Todas</button>
+    <button class="btn-filtro" data-tipo="fam" data-val="fam1">🔭 Periscopios</button>
+    <button class="btn-filtro" data-tipo="fam" data-val="fam2">🎯 Laberintos</button>
+    <button class="btn-filtro" data-tipo="fam" data-val="fam3">🪞 Multiplicidad</button>
+    <button class="btn-filtro" data-tipo="fam" data-val="fam4">👻 Ilusiones</button>
+    <button class="btn-filtro" data-tipo="fam" data-val="fam5">☀️ Curvatura</button>
+  </div>
+</div>
+
+<p id="conteo"></p>
+<div class="grid" id="grid"></div>
+
+<div class="modal-overlay" id="overlay" onclick="cerrarModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-header-top">
+        <span id="m-emoji" style="font-size:2rem"></span>
+        <button class="modal-close" onclick="cerrarModalBtn()">✕</button>
+      </div>
+      <div class="modal-titulo" id="m-titulo"></div>
+      <div class="modal-badges" id="m-badges"></div>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+const PROYECTOS = [
+  // ─── FAMILIA 1: PERISCOPIOS ────────────────────────────────────────────
+  {
+    id: 1, emoji: "🔭", titulo: "Periscopio Clásico",
+    familia: "fam1", familiaLabel: "Periscopios",
+    dificultad: "basico",
+    concepto: "Ley de reflexión aplicada en cadena",
+    premisa: "Construís una caja con forma de «Z» que usa dos espejos planos a 45° para desviar la línea de visión hacia arriba (o hacia abajo). El observador tiene que poder ver claramente un objeto ubicado más allá de un obstáculo alto, sin moverse de su posición.",
+    investigacion: ["periscopio cómo funciona", "ley de reflexión espejos planos", "ángulo de incidencia 45 grados"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Para qué se usan los periscopios en la vida real? Describí al menos dos aplicaciones concretas.",
+        "¿Qué condición tiene que cumplir el ángulo de los espejos para que la imagen llegue al ojo correctamente?",
+        "¿Qué pasa con la imagen si uno de los espejos no está exactamente a 45°?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Qué materiales usaste para la caja y para los espejos? ¿Por qué elegiste esos y no otros?",
+        "¿Tuviste que ajustar algo del diseño original al armarlo? ¿Qué te costó más?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Por qué la luz no puede «doblar sola» para rodear el obstáculo sin los espejos?",
+        "¿Hay algún fenómeno que haga que la luz sí curve su trayectoria? ¿Cómo se llama?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Usá el simulador (phydemo.app/ray-optics/) para construir el recorrido del rayo por el periscopio. Después reproducí ese diagrama en papel, marcando los ángulos de incidencia y reflexión en cada espejo.",
+        "¿Cómo demostrás geométricamente que los dos espejos a 45° hacen que el rayo de entrada y el de salida sean paralelos entre sí?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿La imagen que ves es real o virtual? ¿Podés proyectarla en una pantalla? ¿Por qué?",
+        "¿La imagen está derecha o invertida? ¿Cómo lo verificás experimentalmente?",
+        "Compará la imagen del periscopio con la que formaría una cámara oscura: ¿en qué se diferencian?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "Si pudieras construir una segunda versión del periscopio, ¿cómo mejorarías la alineación de los espejos o el diseño de la caja para que la imagen sea más clara y sin distorsión?"
+      ]}
+    ]
+  },
+  {
+    id: 2, emoji: "🔄", titulo: "Periscopio Retrovisor",
+    familia: "fam1", familiaLabel: "Periscopios",
+    dificultad: "basico",
+    concepto: "Doble reflexión como corrector de inversión lateral",
+    premisa: "Construís un dispositivo con dos espejos orientados de manera que te permita ver lo que ocurre exactamente a tus espaldas sin darte vuelta. El desafío es que la imagen final tiene que aparecer derecha, no invertida como con un espejo único: explicar por qué la segunda reflexión corrige la primera es el corazón del proyecto.",
+    investigacion: ["espejo retrovisor ángulo de inclinación", "imagen especular inversión lateral", "doble reflexión corrección imagen"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Por qué un espejo plano único invierte la imagen de izquierda a derecha? ¿Cómo se llama esa inversión?",
+        "¿Qué tenés que hacer con un segundo espejo para corregir esa inversión?",
+        "¿Cómo funciona el espejo retrovisor de un auto? ¿Es el mismo principio?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cómo fijaste los espejos para que no se muevan de su posición? ¿Qué materiales usaste?",
+        "¿La calidad del espejo (que sea perfectamente plano) afecta el resultado? ¿Cómo lo notaste?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "Describí el camino que recorre un rayo desde un objeto detrás tuyo hasta tu ojo.",
+        "¿Cuántos tramos rectilíneos tiene el recorrido completo de la luz en tu dispositivo?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Usá el simulador (phydemo.app/ray-optics/) para construir el recorrido y observar cómo la primera reflexión invierte la imagen y la segunda la corrige. Después hacé el diagrama en papel.",
+        "Marcá los ángulos de incidencia y reflexión en cada espejo. ¿Qué relación hay entre el ángulo del espejo y la dirección del rayo reflejado?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "Verificá con un texto escrito: ¿la imagen que ves en el dispositivo está invertida o derecha? ¿Y si usás un solo espejo?",
+        "¿La imagen es real o virtual? ¿Cómo lo sabés?",
+        "¿Se puede usar este principio para diseñar un dispositivo que corrija también la inversión vertical?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Qué cambiarías en el diseño para poder ajustar el ángulo de los espejos sin tener que desarmar el dispositivo? ¿Cómo lo resolverías mecánicamente?"
+      ]}
+    ]
+  },
+
+  // ─── FAMILIA 2: LABERINTOS ─────────────────────────────────────────────
+  {
+    id: 4, emoji: "🧱", titulo: "Laberinto de Obstáculos",
+    familia: "fam2", familiaLabel: "Laberintos",
+    dificultad: "intermedio",
+    concepto: "Planificación de trayectorias por reflexión múltiple",
+    premisa: "Diseñás y construís una caja con paredes internas que bloquean el camino directo de la luz. Usando espejos planos colocados en posiciones y ángulos calculados, lográs que un rayo de luz entre por un lado y llegue a un objetivo en el otro extremo esquivando todas las barreras. El diseño va primero en el simulador y después se construye.",
+    investigacion: ["reflexión especular trayectoria", "ley de reflexión aplicaciones", "sistema de espejos múltiples"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cómo se calcula el ángulo de reflexión dado un ángulo de incidencia? Describí la ley con tus palabras.",
+        "¿Por qué tenés que planificar el recorrido del rayo antes de construir el laberinto?",
+        "¿Qué pasa si la superficie del espejo no es perfectamente lisa? ¿Cómo afecta eso al rayo reflejado?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Qué usaste como fuente de luz? ¿Por qué es importante que sea un rayo estrecho y no luz difusa?",
+        "¿Qué material usaste para las paredes del laberinto? ¿Absorben o reflejan la luz? ¿Importa eso?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Cómo demostrás que entre un espejo y el siguiente la luz viaja en línea recta?",
+        "¿Qué pasaría si intentaras hacer el mismo laberinto con luz de una vela en vez de un láser?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Diseñá el recorrido completo del rayo en el simulador (phydemo.app/ray-optics/) antes de construirlo. Después dibujá el plano con todos los puntos de reflexión y ángulos.",
+        "¿Cómo verificás que el diseño en el simulador coincide con lo que pasa en el artefacto real?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿Al final del recorrido se forma alguna imagen del objeto de entrada? ¿Está derecha, invertida, o es imposible de ver?",
+        "¿Cuánto se debilita la luz después de cada reflexión? ¿Lo podés notar en el artefacto?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "Si pudieras rediseñar el laberinto para que sea más difícil de resolver, ¿qué cambiarías: más obstáculos, ángulos más complicados, o ambas cosas? ¿Cómo lo planificarías en el simulador?"
+      ]}
+    ]
+  },
+  {
+    id: 5, emoji: "⚡", titulo: "Sistema en Zigzag",
+    familia: "fam2", familiaLabel: "Laberintos",
+    dificultad: "intermedio",
+    concepto: "Reflexiones sucesivas predecibles por geometría",
+    premisa: "Lográs que un único rayo de luz cruce un pasillo de pared a pared mediante múltiples rebotes en espejos planos. El desafío es diseñar el sistema en el simulador, predecir cuántos rebotes habrá y dónde tiene que estar cada espejo, y después verificar que el artefacto físico coincide con esa predicción.",
+    investigacion: ["reflexión múltiple guía de onda", "zigzag óptico cálculo geométrico", "fibra óptica principio reflexión"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cómo se transmite la luz en una fibra óptica? ¿Tiene algo en común con tu sistema en zigzag?",
+        "¿Cuántos rebotes esperás que haya dado el ángulo inicial que elegiste? ¿Cómo lo estimás sin hacer cálculos algebraicos?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cómo construiste el pasillo? ¿Las paredes son reflectantes o absorbentes, y eso importa?",
+        "¿Qué tipo de espejos usaste y cómo los fijaste para que no cambien de ángulo?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "Entre dos rebotes consecutivos, ¿el rayo viaja en línea recta? ¿Cómo lo verificás?",
+        "¿Qué ventaja tiene usar un rayo estrecho (como un láser) frente a luz ambiente para este experimento?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Construí el sistema en el simulador (phydemo.app/ray-optics/) y contá los rebotes. Después reproducí el diagrama en papel con todos los ángulos marcados.",
+        "¿Cómo cambia el número de rebotes si variás el ángulo inicial del rayo en el simulador?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿Se forma alguna imagen del objeto que emite la luz original? Si sí, ¿está derecha o invertida?",
+        "¿Se pierde intensidad lumínica con cada rebote? ¿Podés notarlo comparando el brillo al inicio y al final del pasillo?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Cómo rediseñarías el sistema para lograr más rebotes sin perder demasiada intensidad de luz? ¿Qué cambiarías primero?"
+      ]}
+    ]
+  },
+  {
+    id: 6, emoji: "🎯", titulo: "Puntería Indirecta",
+    familia: "fam2", familiaLabel: "Laberintos",
+    dificultad: "avanzado",
+    concepto: "Predicción geométrica de trayectorias con el simulador",
+    premisa: "Un blanco está oculto detrás de una pared; no podés apuntar directo. Usás el simulador de rayos (phydemo.app/ray-optics/) para construir la solución geométrica: ubicás la fuente, el blanco, y movés el espejo hasta que el rayo rebote exactamente al centro. Una vez que encontraste la posición del espejo en el simulador, la reproducís en el artefacto físico y verificás si la predicción funciona en la realidad.",
+    investigacion: ["ley de reflexión imagen virtual construcción geométrica", "phydemo ray optics simulador espejos", "trayectoria óptica indirecta"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Qué es la «imagen virtual» de una fuente de luz en un espejo? ¿Cómo la construís geométricamente?",
+        "¿Por qué usar la imagen virtual de la fuente (o del blanco) simplifica encontrar la posición del espejo?",
+        "¿En qué situaciones del mundo real se calcula una trayectoria óptica sin poder apuntar directo?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cómo construiste el sistema para poder ajustar la posición del espejo con precisión?",
+        "¿Cómo definiste la posición del blanco oculto de forma que sea verificable una vez que ponés el espejo?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿El simulador asume que la luz viaja en línea recta? ¿Qué pasaría si el medio no fuera homogéneo?",
+        "¿Cómo afecta el ancho del rayo de luz a la precisión de tu «puntería»?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "En el simulador (phydemo.app/ray-optics/), mostrá cómo encontraste la posición del espejo moviendo el objeto y el espejo hasta que el rayo llegue al blanco. Exportá o fotografiá esa pantalla para incluirla en la bitácora.",
+        "¿Qué margen de error tiene tu solución? ¿Cuántos milímetros podés desplazar el espejo antes de errar el blanco?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "Cuando el rayo llega al blanco, ¿se forma ahí una imagen de la fuente? ¿Es real o virtual?",
+        "¿Cómo explicarías la diferencia entre «imagen real» e «imagen virtual» a alguien que no vio el tema?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "Si el primer intento no fue exacto, ¿qué modificarías en tu método —en el simulador o en la construcción física— para aumentar la precisión del resultado?"
+      ]}
+    ]
+  },
+
+  // ─── FAMILIA 3: MULTIPLICIDAD ──────────────────────────────────────────
+  {
+    id: 7, emoji: "📐", titulo: "Espejos Articulados",
+    familia: "fam3", familiaLabel: "Multiplicidad de Imágenes",
+    dificultad: "intermedio",
+    concepto: "Fórmula de multiplicación de imágenes con ángulo diedro",
+    premisa: "Unís dos espejos planos por una bisagra y colocás un objeto pequeño entre ellos. Al variar el ángulo entre los espejos, el número de imágenes visibles cambia siguiendo una fórmula matemática. Tu trabajo es medir ese cambio, verificar la fórmula y explicar por qué ocurre.",
+    investigacion: ["dos espejos angulados número de imágenes", "fórmula n = 360/θ − 1 espejos", "espejos diedro multiplicación reflexiones"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cuál es la fórmula que relaciona el ángulo entre los espejos con el número de imágenes? ¿Para qué valores de ángulo funciona exactamente?",
+        "¿Qué aplicaciones concretas tienen los espejos articulados (caleidoscopio, retroiluminación, etc.)?",
+        "¿Qué pasa si el ángulo no divide exactamente 360°? ¿La fórmula sigue siendo válida?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cómo medís y fijás el ángulo entre los espejos con precisión?",
+        "¿Qué objeto usaste para contar las imágenes y por qué lo elegiste?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "Cuando la luz rebota entre los dos espejos varias veces antes de llegar al ojo, ¿cada tramo es rectilíneo?",
+        "¿A partir de qué ángulo deja de haber reflexiones entre los dos espejos?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Para un ángulo de 90°, usá el simulador (phydemo.app/ray-optics/) para ver cómo se generan las 3 imágenes esperadas. Después trazá en papel los rayos que originan cada imagen, indicando cuántas reflexiones intervienen.",
+        "Tabulá tus resultados: ángulo medido vs. número de imágenes observado vs. número predicho por la fórmula."
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿Todas las imágenes son iguales, o algunas están invertidas? ¿Hay un patrón según el número de reflexiones que las generaron?",
+        "¿Las imágenes son reales o virtuales? ¿Podés proyectarlas en una pantalla?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Cómo mejorarías el mecanismo de bisagra para poder medir y fijar el ángulo entre los espejos con mayor exactitud? ¿Qué herramienta o técnica usarías?"
+      ]}
+    ]
+  },
+  {
+    id: 8, emoji: "✨", titulo: "Caleidoscopio 2D",
+    familia: "fam3", familiaLabel: "Multiplicidad de Imágenes",
+    dificultad: "intermedio",
+    concepto: "Simetría hexagonal generada por reflexiones en triángulo equilátero",
+    premisa: "Construís un caleidoscopio con tres espejos formando un triángulo equilátero (60°-60°-60°). El desafío no es solo hacerlo funcionar sino entender geométricamente por qué ese ángulo específico produce el patrón simétrico que observás: cuántas imágenes hay y cómo se distribuyen.",
+    investigacion: ["caleidoscopio funcionamiento óptico", "simetría hexagonal 60 grados", "reflexiones triángulo equilátero imágenes"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Por qué los espejos a 60° producen un patrón hexagonal y no cuadrado o triangular?",
+        "¿Cuántas imágenes se forman con tres espejos a 60°? ¿Podés predecirlo con la fórmula de espejos articulados?",
+        "¿Qué cambiaría si usaras ángulos distintos (45°, 30°, 90°) para los espejos del caleidoscopio?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cómo aseguraste que los tres ángulos del triángulo fueran exactamente 60°? ¿Cómo lo verificaste?",
+        "¿Qué objeto o muestra pusiste en el fondo? ¿Cambia el patrón según el objeto que uses?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Cada imagen que ves es producida por rayos que rebotaron un número diferente de veces?",
+        "¿Por qué el patrón del caleidoscopio se «rompe» si mirás desde afuera del tubo?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "En el simulador (phydemo.app/ray-optics/), armá tres espejos en triángulo equilátero y observá cómo se generan las imágenes. Dibujá después la sección transversal con al menos tres rayos que generan imágenes en distintas posiciones del patrón.",
+        "¿Cómo se relaciona la posición de cada imagen con el número de reflexiones que sufrió el rayo correspondiente?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿Todas las imágenes del patrón tienen el mismo brillo, o algunas se ven más oscuras? ¿Por qué?",
+        "¿Las imágenes forman un patrón finito o parece extenderse? ¿Qué lo limita en la práctica?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Qué cambiarías en el objeto del fondo del caleidoscopio o en las dimensiones del tubo para que el patrón visual sea más impactante o más fácil de analizar?"
+      ]}
+    ]
+  },
+  {
+    id: 9, emoji: "👗", titulo: "Vestidor Infinito",
+    familia: "fam3", familiaLabel: "Multiplicidad de Imágenes",
+    dificultad: "basico",
+    concepto: "Serie infinita de imágenes por espejos paralelos enfrentados",
+    premisa: "Colocás dos espejos planos paralelos enfrentados con un objeto en el medio. Al mirar, ves una serie de imágenes que se repiten «hacia el infinito» en ambas direcciones. El desafío es explicar por qué las imágenes del fondo se ven progresivamente más pequeñas y más oscuras, y cuántas imágenes existen en teoría.",
+    investigacion: ["espejos paralelos enfrentados imágenes infinitas", "serie de imágenes reflexión múltiple", "vestidor espejo infinito explicación"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cuántas imágenes se forman teóricamente con dos espejos perfectamente paralelos? ¿Por qué en la práctica no podés verlas todas?",
+        "¿Qué diferencia hay entre este efecto y el Pozo Infinito (Proyecto 12)?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cómo verificaste que los espejos están realmente paralelos? ¿Qué técnica usaste?",
+        "¿Afecta el tamaño de los espejos a cuántas imágenes podés ver?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Los rayos de luz siempre viajan en línea recta entre las dos reflexiones, o hay algún momento en que se «curvan»?",
+        "¿Cómo afecta la posición del observador (más cerca o más lejos de un espejo) a lo que ve?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Armá los dos espejos paralelos en el simulador (phydemo.app/ray-optics/) y observá la serie de imágenes. Después dibujá en papel las primeras cuatro, indicando en cada caso cuántas reflexiones la generaron.",
+        "¿Dónde está ubicada cada imagen respecto al objeto original (a qué distancia detrás del espejo)?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿Por qué las imágenes más lejanas se ven más oscuras? ¿Y por qué parecen más pequeñas?",
+        "¿Las imágenes de posición par están derechas y las de posición impar invertidas, o es al revés? ¿Podés explicar el patrón?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Qué modificarías en el diseño para reducir el oscurecimiento progresivo de las imágenes, o para que el efecto «infinito» sea más dramático visualmente?"
+      ]}
+    ]
+  },
+
+  // ─── FAMILIA 4: ILUSIONES ──────────────────────────────────────────────
+  {
+    id: 10, emoji: "👻", titulo: "Fantasma de Pepper",
+    familia: "fam4", familiaLabel: "Ilusiones Ópticas",
+    dificultad: "intermedio",
+    concepto: "Reflexión parcial en vidrio semitransparente (beamsplitter)",
+    premisa: "Usando un vidrio o acrílico inclinado a 45°, lográs que un objeto iluminado (el «fantasma») parezca flotar en el espacio frente al espectador, mientras el escenario detrás del vidrio se ve normalmente. El truco funciona controlando la iluminación relativa de cada zona. El trazado de rayos se hace como un corte 2D lateral.",
+    investigacion: ["truco Fantasma de Pepper teatro", "reflexión parcial vidrio plano", "beamsplitter semitransparente ilusión óptica"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cómo se usaba este truco en el teatro del siglo XIX? ¿Qué condiciones de iluminación eran necesarias?",
+        "¿Qué porcentaje de la luz refleja un vidrio plano común? ¿Cómo varía eso según el ángulo?",
+        "¿Cuál es la diferencia entre un vidrio normal y un espejo semitransparente (espejo unidireccional)?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Qué usaste como «fantasma» y qué como «escenario»? ¿Cómo controlaste la iluminación de cada zona?",
+        "¿Qué ángulo usaste para el vidrio? ¿Por qué ese ángulo y no otro?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Qué le pasa a un rayo de luz cuando llega al vidrio: qué parte se refleja y qué parte se transmite?",
+        "¿Por qué la ilusión deja de funcionar si encendés todas las luces de la habitación?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "En el simulador (phydemo.app/ray-optics/), armá el vidrio inclinado a 45° con una fuente a un lado (el «fantasma»). Observá cómo parte del rayo se refleja y parte se transmite. Después dibujá el diagrama 2D en papel.",
+        "¿Dónde «parece estar» el fantasma para el observador? ¿Cómo lo determinás geométricamente a partir del diagrama?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿La imagen del fantasma es real o virtual? ¿Está a la misma distancia que el objeto original o a otra?",
+        "¿Por qué el fantasma parece flotar en el espacio vacío y no «pegado» al vidrio?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "Si pudieras refinar el control de la iluminación, ¿qué cambiarías para que el «fantasma» sea más convincente y el escenario de fondo más claro?"
+      ]}
+    ]
+  },
+  {
+    id: 11, emoji: "📱", titulo: "Pirámide de Reflexión",
+    familia: "fam4", familiaLabel: "Ilusiones Ópticas",
+    dificultad: "intermedio",
+    concepto: "Reflexión parcial en cuatro caras inclinadas sobre pantalla",
+    premisa: "Construís una pirámide de cuatro caras de acetato y la colocás sobre una pantalla con un video especial. Cada cara actúa como un espejo semitransparente inclinado que refleja una imagen diferente del video; el resultado es la ilusión de un objeto 3D flotando en el centro. Para el análisis geométrico se toma el corte 2D de una sola cara, como en el Fantasma de Pepper. Importante: esto no es holografía real.",
+    investigacion: ["pirámide acetato ilusión 3D reflexión", "Pepper's ghost pirámide diferencia holograma", "reflexión parcial acetato ángulo inclinado"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Por qué esta ilusión se llama popularmente «holograma» si en realidad no lo es? ¿Qué es un holograma de verdad?",
+        "¿Qué tienen en común la Pirámide de Reflexión y el Fantasma de Pepper? ¿Cuál es la diferencia clave entre los dos?",
+        "¿Cómo tiene que estar diseñado el video para que la ilusión funcione? ¿Por qué el fondo tiene que ser negro?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Qué ángulo tienen las caras de la pirámide respecto a la pantalla? ¿Cómo lo calculaste o lo determinaste?",
+        "¿Qué diferencia hay entre usar acetato y usar vidrio para las caras?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Los rayos de luz que forman la imagen del «objeto flotante» vienen de la pantalla o de otra fuente?",
+        "¿Por qué la ilusión funciona mejor en penumbra?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "En el simulador (phydemo.app/ray-optics/), armá el corte 2D de una cara: una fuente (la pantalla) por debajo y el acetato inclinado a 45°. Observá la reflexión parcial. Dibujá ese corte en papel y mostrá el recorrido del rayo hasta el ojo.",
+        "¿Cuántas imágenes distintas recibe el observador simultáneamente (una por cara)? ¿Cómo el cerebro las fusiona en una sola?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿La imagen del «objeto flotante» es real o virtual? ¿Desde dónde parece venir la luz que la forma?",
+        "Si movieras la cabeza hacia un costado, ¿cambiaría lo que ves? ¿Eso sería diferente en un holograma real? ¿Por qué?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Qué modificarías en las dimensiones de la pirámide o en el video para mejorar la ilusión? ¿Qué características del video son más importantes para que funcione bien?"
+      ]}
+    ]
+  },
+  {
+    id: 12, emoji: "🕳️", titulo: "Pozo Infinito",
+    familia: "fam4", familiaLabel: "Ilusiones Ópticas",
+    dificultad: "intermedio",
+    concepto: "Reflexión múltiple entre espejo y superficie semitransparente",
+    premisa: "Construís una caja con un espejo normal en el fondo, luces LED alrededor del borde interior, y una lámina semitransparente en la tapa. Al mirar desde arriba ves la ilusión de un pozo luminoso de profundidad infinita. El reto central es entender y demostrar por qué la lámina semitransparente —y no un espejo normal— es el elemento que hace funcionar la ilusión.",
+    investigacion: ["infinity mirror pozo infinito funcionamiento", "espejo semitransparente reflexión parcial", "reflexión múltiple pérdida de intensidad LED"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cuál es la diferencia entre un espejo normal y una lámina semitransparente (o espejo unidireccional)?",
+        "¿Por qué se necesitan las luces LED dentro de la caja? ¿Qué pasaría si no hubiera ninguna fuente de luz interna?",
+        "¿En qué se parece el Pozo Infinito al Vestidor Infinito (Proyecto 9)? ¿Qué lo hace diferente?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Qué usaste como lámina semitransparente? ¿Cómo verificaste que transmite y refleja al mismo tiempo?",
+        "¿Cómo colocaste las luces para que la ilusión sea más efectiva?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Los rayos que crean la ilusión viajan siempre en línea recta? Describí el recorrido desde las LEDs hasta tu ojo.",
+        "¿Por qué la ilusión solo funciona mirando desde arriba y no desde un costado?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Dibujá el corte lateral de la caja y trazá los primeros cuatro «ecos» de luz: el rayo original de las LEDs, la reflexión en el espejo, la reflexión en la lámina, y así sucesivamente. Podés apoyarte en el simulador (phydemo.app/ray-optics/) para armar el corte.",
+        "¿Cómo explicás geométricamente por qué cada «eco» parece estar más profundo que el anterior?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿Las imágenes que ves en el pozo son reales o virtuales? ¿Cómo lo sabés?",
+        "¿Por qué las imágenes más «profundas» se ven más oscuras? ¿Podés estimar cuánta luz se pierde en cada reflexión?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Cómo cambiarías la posición, el color o la intensidad de las LEDs para que el efecto de profundidad sea más pronunciado o más impresionante visualmente?"
+      ]}
+    ]
+  },
+  {
+    id: 13, emoji: "🪄", titulo: "Alcancía Mágica",
+    familia: "fam4", familiaLabel: "Ilusiones Ópticas",
+    dificultad: "basico",
+    concepto: "Espejo diagonal que sustituye visualmente un espacio",
+    premisa: "Construís una caja donde un espejo plano colocado en diagonal refleja las paredes laterales, creando la ilusión de que el interior está completamente vacío cuando en realidad hay un compartimento oculto. La ilusión funciona porque el ojo no puede distinguir la imagen reflejada del fondo real.",
+    investigacion: ["truco ilusión caja espejo diagonal", "espejo a 45 grados ilusión vacío", "truco mágico espejo interior caja"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cómo funciona el truco físicamente? ¿Por qué el ojo se «engaña» con el reflejo?",
+        "¿Qué condiciones tiene que cumplir el diseño de la caja para que la ilusión sea convincente (patrón de las paredes, iluminación, ángulo de visión)?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Por qué las paredes laterales de la caja tienen que tener un patrón específico?",
+        "¿Qué ocurre si la caja está iluminada por dentro? ¿Ayuda o perjudica la ilusión?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Los rayos que llegan al ojo del observador rebotaron en alguna superficie? ¿Cuál exactamente?",
+        "¿Hay algún ángulo de observación desde el que la ilusión no funciona? ¿Por qué?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "Dibujá el diagrama de rayos mostrando cómo la pared lateral de la caja se ve reflejada como si fuera el fondo. Podés construir el diagrama en el simulador (phydemo.app/ray-optics/) para verificar los ángulos.",
+        "¿Cuántos rayos necesitás trazar para explicar lo que ve el ojo desde distintos ángulos de visión?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿La imagen del «fondo» que ve el observador es la pared real del fondo o una imagen virtual de la pared lateral? ¿Cómo lo comprobás?",
+        "¿En qué se diferencia esta ilusión de la cámara oscura? ¿Una forma imágenes reales y la otra virtuales?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Qué patrón o diseño de paredes sería más efectivo para hacer la ilusión más convincente? ¿Por qué ese patrón funciona mejor que otros?"
+      ]}
+    ]
+  },
+
+  // ─── FAMILIA 5: CURVATURA ──────────────────────────────────────────────
+  {
+    id: 14, emoji: "🔥", titulo: "Horno Parabólico",
+    familia: "fam5", familiaLabel: "Aplicaciones de Curvatura",
+    dificultad: "avanzado",
+    concepto: "Propiedad focal de la parábola: rayos paralelos convergen al foco",
+    premisa: "Construís una curva parabólica con cartón o cartulina y la forrás con papel aluminio. El desafío es encontrar experimentalmente el foco —el punto donde converge la mayor cantidad de energía solar— y relacionar ese resultado con la geometría de la curva que construiste. La curva no se consigue hecha: se diseña y se arma.",
+    investigacion: ["espejo parabólico foco propiedades geométricas", "cómo construir parábola cartón papel aluminio", "concentrador solar parabólico casero"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cuál es la propiedad geométrica de la parábola que hace que concentre todos los rayos paralelos en un único punto?",
+        "¿Cómo definís el «foco» de una parábola geométricamente? ¿Cómo estimás su posición dado el ancho y la profundidad de la curva que construiste?",
+        "¿Qué aplicaciones tecnológicas reales usan el espejo parabólico para concentrar energía o señales?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cómo construiste la forma parabólica con cartón? ¿Usaste una plantilla, la doblaste a mano, o algún otro método?",
+        "¿Por qué el papel aluminio funciona como espejo reflectante? ¿Qué tan liso tiene que quedar para que la reflexión sea especular y no difusa?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "Los rayos de luz del Sol, ¿podemos considerarlos paralelos entre sí cuando llegan a tu espejo? ¿Por qué?",
+        "¿Por qué un espejo plano no puede concentrar la luz en un punto mientras que uno parabólico sí?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "En el simulador (phydemo.app/ray-optics/), construí un espejo curvo parabólico y enviá varios rayos paralelos. Observá dónde convergen. Después dibujá en papel el perfil de tu espejo con al menos cinco rayos incidentes y sus reflejos, mostrando el punto focal.",
+        "¿La posición del foco que encontraste experimentalmente (con el Sol) coincidió con la que muestra el simulador?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "Si colocás un objeto pequeño en el foco del espejo parabólico, ¿qué tipo de imagen forma y dónde queda?",
+        "¿Qué diferencia hay entre la imagen que forma un espejo parabólico y la que forma un espejo plano para un objeto muy lejano?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "Si pudieras construir una segunda versión del horno, ¿qué cambiarías en la forma de armar la curva parabólica para que concentre mejor la luz? ¿Más grande, más profunda, más lisa?"
+      ]}
+    ]
+  },
+  {
+    id: 15, emoji: "📏", titulo: "Concentrador Fresnel",
+    familia: "fam5", familiaLabel: "Aplicaciones de Curvatura",
+    dificultad: "avanzado",
+    concepto: "Aproximación discreta de una superficie curva con segmentos planos",
+    premisa: "En vez de construir una curva continua, armás el concentrador con múltiples espejos planos pequeños. La ventaja es que todo se hace con materiales planos y accesibles. El ángulo de cada espejito se determina en el simulador para que todos apunten al mismo punto focal, y después se fijan en esa orientación. El desafío es la precisión del ajuste y comprobar que la aproximación realmente concentra la luz.",
+    investigacion: ["concentrador Fresnel espejo planos segmentos", "aproximación discreta curva reflexión", "phydemo ray optics espejo curvo vs planos"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Qué ventaja práctica tiene un concentrador Fresnel respecto a un espejo parabólico continuo del mismo tamaño?",
+        "¿Qué relación hay entre el concentrador Fresnel y la lente de Fresnel que se usa en faros y proyectores?",
+        "¿Cómo sabés qué ángulo darle a cada espejito según su posición relativa al punto focal?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Cuántos segmentos usaste? ¿Cómo decidiste el tamaño de cada uno?",
+        "¿Cómo ajustaste el ángulo de cada espejito? ¿Qué técnica o referencia usaste para orientarlos?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Cada espejo plano individual refleja los rayos hacia el foco correctamente? ¿O hay algún error porque es «plano» y no «curvo»?",
+        "¿Cómo aumenta o disminuye la concentración de luz al agregar más segmentos?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "En el simulador (phydemo.app/ray-optics/), comparná un espejo parabólico con tu concentrador de segmentos planos: ¿en qué se diferencia el punto de convergencia de los rayos? Incluí capturas de pantalla o dibujos de ambos en tu bitácora.",
+        "¿Qué «error» geométrico comete cada espejo plano respecto al espejo parabólico ideal en esa misma posición?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿El punto de concentración que obtenés experimentalmente es un punto exacto o una mancha? ¿Por qué?",
+        "¿Cómo varía la calidad de la concentración si el foco se aleja de la posición calculada en el simulador?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Qué pasaría si duplicaras el número de segmentos planos? ¿Cómo mejoraría la concentración y qué dificultades nuevas aparecerían en la construcción?"
+      ]}
+    ]
+  },
+  {
+    id: 16, emoji: "🔍", titulo: "Lupa de Espejo Cóncavo",
+    familia: "fam5", familiaLabel: "Aplicaciones de Curvatura",
+    dificultad: "avanzado",
+    concepto: "Imagen virtual ampliada por espejo cóncavo (objeto entre foco y vértice)",
+    premisa: "Usando un espejo de maquillaje (espejo cóncavo de distancia focal conocida), lográs que un objeto pequeño parezca ampliado. El desafío es encontrar la distancia exacta a la que hay que colocar el objeto para obtener una imagen virtual, derecha y más grande, y demostrarlo construyendo el trazado de rayos en el simulador.",
+    investigacion: ["espejo cóncavo imagen virtual ampliada posición objeto", "espejo esférico trazado de rayos principales", "espejo maquillaje focal distancia"],
+    bitacora: [
+      { titulo: "📚 Investigación inicial", preguntas: [
+        "¿Cuándo un espejo cóncavo produce una imagen virtual y cuándo produce una imagen real? ¿Qué lo determina?",
+        "¿Cómo encontrás experimentalmente el foco de tu espejo de maquillaje?",
+        "¿Cuál es la diferencia entre una «lupa de espejo» y una «lupa de lente»? ¿El principio físico es el mismo?"
+      ]},
+      { titulo: "🔩 Fuentes y materiales", preguntas: [
+        "¿Qué espejo de maquillaje usaste? ¿Cómo estimaste su distancia focal antes de empezar?",
+        "¿Cómo mediste la distancia del objeto al espejo con precisión?"
+      ]},
+      { titulo: "➡️ Propagación rectilínea", preguntas: [
+        "¿Por qué un espejo plano no puede «agrandar» un objeto pero un espejo cóncavo sí?",
+        "¿Qué pasa con los rayos de luz cuando llegan a la superficie curva del espejo? ¿Se reflejan todos en la misma dirección?"
+      ]},
+      { titulo: "📐 Trazado de rayos", preguntas: [
+        "En el simulador (phydemo.app/ray-optics/), colocá un espejo cóncavo y un objeto entre el foco y el vértice. Observá cómo se forma la imagen virtual ampliada. Después dibujá en papel el diagrama con los tres rayos principales (paralelo al eje → pasa por el foco; por el foco → sale paralelo; por el centro de curvatura → vuelve).",
+        "¿Dónde queda la imagen, a qué distancia detrás del espejo? ¿Cuánto más grande es que el objeto?"
+      ]},
+      { titulo: "🖼️ Las imágenes", preguntas: [
+        "¿La imagen es real o virtual? ¿Cómo lo verificás? ¿Podés proyectarla en una pantalla?",
+        "Compará esta imagen con la de una cámara oscura: ¿cuál es real y cuál virtual? ¿Cuál está derecha y cuál invertida? ¿Qué implica eso sobre cómo se forman las imágenes en cada caso?"
+      ]},
+      { titulo: "📝 Autoevaluación (individual)", auto: true, preguntas: [
+        "¿Cuál fue la parte más difícil del proyecto para vos? ¿Cómo la resolviste o la intentaste resolver?",
+        "¿Cómo fue tu aporte específico al trabajo en pareja? Describí algo que hiciste vos que no se ve directamente en el artefacto.",
+        "¿Qué concepto de óptica entendés mejor ahora que antes del proyecto no entendías del todo? Explicalo con tus palabras.",
+        "¿Cómo elegirías el espejo cóncavo ideal para este proyecto? ¿Qué características —tamaño, curvatura, distancia focal— buscarías y por qué?"
+      ]}
+    ]
+  }
+];
+
+// ── Estado de filtros ──────────────────────────────────────────────
+let filtroDif = "todo";
+let filtroFam = "todo";
+
+function renderGrid() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  let visibles = 0;
+
+  PROYECTOS.forEach(p => {
+    const matchDif = filtroDif === "todo" || p.dificultad === filtroDif;
+    const matchFam = filtroFam === "todo" || p.familia === filtroFam;
+    if (!matchDif || !matchFam) return;
+    visibles++;
+
+    const difLabel = { basico: "🟢 Básico", intermedio: "🟡 Intermedio", avanzado: "🔴 Avanzado" }[p.dificultad];
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-emoji">${p.emoji}</span>
+        <div class="badges">
+          <span class="badge badge-${p.dificultad}">${difLabel}</span>
+          <span class="badge badge-familia">${p.familiaLabel}</span>
+        </div>
+      </div>
+      <div class="card-titulo">${p.titulo}</div>
+      <div class="card-concepto">⚡ ${p.concepto}</div>
+      <p class="card-desc">${p.premisa}</p>
+      <button class="card-cta" onclick="abrirModal(${p.id})">Ver guía completa →</button>
+    `;
+    card.addEventListener("click", e => { if (!e.target.classList.contains("card-cta")) abrirModal(p.id); });
+    grid.appendChild(card);
+  });
+
+  const total = PROYECTOS.length;
+  document.getElementById("conteo").textContent =
+    visibles === total ? `Mostrando los ${total} proyectos` : `Mostrando ${visibles} de ${total} proyectos`;
+}
+
+function setFiltro(tipo, val) {
+  if (tipo === "dif") {
+    filtroDif = val;
+    document.querySelectorAll("#filtros-dif .btn-filtro").forEach(b => {
+      b.className = "btn-filtro";
+      if (b.dataset.val === val) b.classList.add(val === "todo" ? "activo" : `activo-${val}`);
+    });
+  } else {
+    filtroFam = val;
+    document.querySelectorAll("#filtros-fam .btn-filtro").forEach(b => {
+      b.className = "btn-filtro" + (b.dataset.val === val ? " activo" : "");
+    });
+  }
+  renderGrid();
+}
+
+document.querySelectorAll(".btn-filtro").forEach(b => {
+  b.addEventListener("click", () => setFiltro(b.dataset.tipo, b.dataset.val));
+});
+
+// ── Modal ─────────────────────────────────────────────────────────
+function abrirModal(id) {
+  const p = PROYECTOS.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById("m-emoji").textContent = p.emoji;
+  document.getElementById("m-titulo").textContent = p.titulo;
+
+  const difLabel = { basico: "🟢 Básico", intermedio: "🟡 Intermedio", avanzado: "🔴 Avanzado" }[p.dificultad];
+  document.getElementById("m-badges").innerHTML = `
+    <span class="badge badge-${p.dificultad}">${difLabel}</span>
+    <span class="badge badge-familia">${p.familiaLabel}</span>
+  `;
+
+  const invTags = p.investigacion.map(t => `<span class="inv-tag">"${t}"</span>`).join("");
+
+  const secciones = p.bitacora.map((sec, i) => `
+    <div class="bsec${i === 0 ? " abierta" : ""}${sec.auto ? " autoevaluacion" : ""}">
+      <div class="bsec-titulo" onclick="toggleSec(this)">
+        ${sec.titulo} <span class="chevron">▼</span>
+      </div>
+      <div class="bsec-body">
+        <ol>${sec.preguntas.map(q => `<li>${q}</li>`).join("")}</ol>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("m-body").innerHTML = `
+    <div class="modal-section">
+      <h3>🔨 La consigna</h3>
+      <p>${p.premisa}</p>
+    </div>
+    <div class="modal-section">
+      <h3>⚡ Concepto físico clave</h3>
+      <div class="concepto-box">${p.concepto}</div>
+    </div>
+    <div class="modal-section">
+      <h3>🔎 Palabras para buscar (investigación inicial)</h3>
+      <div class="inv-tags">${invTags}</div>
+    </div>
+    <div class="modal-section">
+      <h3>🖥️ Simulador de trazado de rayos</h3>
+      <div class="sim-box">
+        <span>🔬</span>
+        <p>Para construir y verificar tus diagramas:<br>
+        <a href="https://phydemo.app/ray-optics/" target="_blank" rel="noopener">phydemo.app/ray-optics/ →</a></p>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h3>📓 Guía de bitácora — secciones</h3>
+      <div class="bitacora-acordeon">${secciones}</div>
+    </div>
+    <button class="modal-close-bottom" onclick="cerrarModalBtn()">Cerrar guía</button>
+  `;
+
+  document.getElementById("overlay").classList.add("visible");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarModalBtn() {
+  document.getElementById("overlay").classList.remove("visible");
+  document.body.style.overflow = "";
+}
+
+function cerrarModal(e) {
+  if (e.target === document.getElementById("overlay")) cerrarModalBtn();
+}
+
+function toggleSec(titulo) {
+  titulo.parentElement.classList.toggle("abierta");
+}
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModalBtn(); });
+
+renderGrid();
+</script>
+</body>
+</html>
